@@ -155,8 +155,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Safely update humidity and wind speed without using innerHTML
             config.dom.humidity.textContent = ` ${current.humidity}% Humidity`;
             config.dom.windSpeed.textContent = ` ${current.windspeedKmph} km/h Wind`;
-            config.dom.sunriseTime.textContent = ` ${astronomy.sunrise}`;
-            config.dom.sunsetTime.textContent = ` ${astronomy.sunset}`;
+            config.dom.sunriseTime.textContent = `${astronomy.sunrise} Sunrise`;
+            config.dom.sunsetTime.textContent = `${astronomy.sunset} Sunset`;
 
             // Update weather icon
             // The classList property is safer and more expressive for manipulating classes
