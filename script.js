@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
             searchButton: document.getElementById('search-button'),
             cityName: document.getElementById('city-name'),
             temperature: document.getElementById('temperature'),
+            dateTime: document.getElementById('date-time'),
             description: document.getElementById('description'),
             humidity: document.getElementById('humidity'),
             windSpeed: document.getElementById('wind-speed'),
@@ -72,6 +73,17 @@ document.addEventListener('DOMContentLoaded', () => {
         return weatherIconMap[weatherCode] || weatherIconMap['default'];
     };
 
+    // Function to format and display the current date and time
+    const updateDateTime = () => {
+        const now = new Date();
+        const options = {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        };
+        config.dom.dateTime.textContent = now.toLocaleDateString('en-US', options);
+    };
+
+
     // UI state management functions
     const showLoading = () => {
         config.dom.loadingIndicator.classList.remove('hidden');
@@ -119,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // wttr.in returns 200 OK even for invalid cities, but current_condition might be empty
             if (!data.current_condition || data.current_condition.length === 0) {
-                showError(`Could not find weather data for "${city}". Please try another city.`);
+                showError(`Weather data for "${city}" could not be found. Please check the spelling or try a different city.`);
                 return;
             }
 
@@ -128,6 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const weatherCode = current.weatherCode;
 
             // Update DOM with fetched data
+            updateDateTime(); // Set the current date and time
             config.dom.cityName.textContent = data.nearest_area[0].areaName[0].value; // Use nearest_area for city name
             config.dom.temperature.textContent = `${current.temp_C}°C`;
             config.dom.description.textContent = weatherDescription;
@@ -144,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
             config.dom.weatherCard.classList.remove('hidden'); // Show the weather card
         } catch (error) {
             console.error('Error fetching weather data:', error);
-            showError(`Failed to fetch weather data. Please check your internet connection or try again later. (${error.message})`);
+            showError('Failed to retrieve weather data. Please check your network connection and try again.');
         } finally {
             hideLoading(); // Always hide loading indicator
         }
