@@ -1,0 +1,166 @@
+document.addEventListener('DOMContentLoaded', () => {
+    // Configuration and constants
+    const config = {
+        apiBaseUrl: 'https://wttr.in',
+        dom: {
+            cityInput: document.getElementById('city-input'),
+            searchButton: document.getElementById('search-button'),
+            cityName: document.getElementById('city-name'),
+            temperature: document.getElementById('temperature'),
+            description: document.getElementById('description'),
+            humidity: document.getElementById('humidity'),
+            windSpeed: document.getElementById('wind-speed'),
+            weatherIcon: document.getElementById('weather-icon'),
+            loadingIndicator: document.getElementById('loading-indicator'),
+            errorMessage: document.getElementById('error-message'),
+            weatherCard: document.getElementById('weather-card'),
+        }
+    };
+
+    // Mapping wttr.in weather codes (World Weather Online) to Font Awesome icons
+    // Full list of codes: https://www.worldweatheronline.com/developer/api/docs/weather-codes.aspx
+    const weatherIconMap = {
+        113: 'fa-sun', // Clear/Sunny
+        116: 'fa-cloud-sun', // Partly Cloudy
+        119: 'fa-cloud', // Cloudy
+        122: 'fa-cloud', // Overcast
+        143: 'fa-smog', // Mist
+        248: 'fa-smog', // Fog
+        260: 'fa-smog', // Freezing Fog
+        176: 'fa-cloud-showers-heavy', // Patchy rain possible
+        185: 'fa-cloud-showers-heavy', // Patchy light drizzle
+        263: 'fa-cloud-drizzle', // Patchy light drizzle
+        266: 'fa-cloud-drizzle', // Light drizzle
+        293: 'fa-cloud-rain', // Patchy light rain
+        296: 'fa-cloud-rain', // Light rain
+        299: 'fa-cloud-showers-heavy', // Moderate rain at times
+        302: 'fa-cloud-showers-heavy', // Moderate rain
+        305: 'fa-cloud-showers-heavy', // Heavy rain at times
+        308: 'fa-cloud-showers-heavy', // Heavy rain
+        356: 'fa-cloud-showers-heavy', // Moderate or heavy rain shower
+        359: 'fa-cloud-showers-heavy', // Torrential rain shower
+        281: 'fa-cloud-meatball', // Freezing drizzle
+        284: 'fa-cloud-meatball', // Heavy freezing drizzle
+        311: 'fa-cloud-meatball', // Light freezing rain
+        314: 'fa-cloud-meatball', // Moderate or heavy freezing rain
+        317: 'fa-cloud-sleet', // Light sleet
+        320: 'fa-cloud-sleet', // Moderate or heavy sleet
+        350: 'fa-cloud-meatball', // Ice pellets
+        362: 'fa-cloud-sleet', // Light sleet showers
+        365: 'fa-cloud-sleet', // Moderate or heavy sleet showers
+        374: 'fa-cloud-meatball', // Light showers of ice pellets
+        377: 'fa-cloud-meatball', // Moderate or heavy showers of ice pellets
+        227: 'fa-snowflake', // Blowing snow
+        230: 'fa-snowflake', // Blizzard
+        323: 'fa-snowflake', // Patchy light snow
+        326: 'fa-snowflake', // Light snow
+        332: 'fa-snowflake', // Moderate snow
+        335: 'fa-snowflake', // Patchy heavy snow
+        338: 'fa-snowflake', // Heavy snow
+        368: 'fa-snowflake', // Light snow showers
+        371: 'fa-snowflake', // Moderate or heavy snow showers
+        200: 'fa-cloud-bolt', // Thundery outbreaks possible
+        386: 'fa-cloud-bolt', // Patchy light rain with thunder
+        389: 'fa-cloud-bolt', // Moderate or heavy rain with thunder
+        392: 'fa-cloud-bolt', // Patchy light snow with thunder
+        395: 'fa-cloud-bolt', // Moderate or heavy snow with thunder
+        'default': 'fa-question-circle' // Default icon for unknown conditions
+    };
+
+    // Function to get the appropriate Font Awesome icon class
+    const getIconClass = (weatherCode) => {
+        return weatherIconMap[weatherCode] || weatherIconMap['default'];
+    };
+
+    // UI state management functions
+    const showLoading = () => {
+        config.dom.loadingIndicator.classList.remove('hidden');
+        config.dom.errorMessage.classList.add('hidden');
+        config.dom.weatherCard.classList.add('hidden');
+    };
+
+    const hideLoading = () => {
+        config.dom.loadingIndicator.classList.add('hidden');
+    };
+
+    const showError = (message) => {
+        config.dom.errorMessage.textContent = message;
+        config.dom.errorMessage.classList.remove('hidden');
+        config.dom.weatherCard.classList.add('hidden'); // Hide weather card on error
+        hideLoading();
+    };
+
+    const hideError = () => {
+        config.dom.errorMessage.classList.add('hidden');
+    };
+
+    // Function to fetch weather data from wttr.in
+    const fetchWeather = async (city) => {
+        if (!city) {
+            showError('Please enter a city name.');
+            return;
+        }
+
+        showLoading();
+        hideError();
+
+        try {
+            // wttr.in provides weather data in various formats, including JSON.
+            // Using ?format=j1 for a more structured JSON response.
+            const response = await fetch(`${config.apiBaseUrl}/${encodeURIComponent(city)}?format=j1`);
+
+            if (!response.ok) {
+                // wttr.in typically returns 200 OK even for invalid cities,
+                // but this check is good practice for network issues.
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            // wttr.in returns 200 OK even for invalid cities, but current_condition might be empty
+            if (!data.current_condition || data.current_condition.length === 0) {
+                showError(`Could not find weather data for "${city}". Please try another city.`);
+                return;
+            }
+
+            const current = data.current_condition[0];
+            const weatherDescription = current.weatherDesc[0].value;
+            const weatherCode = current.weatherCode;
+
+            // Update DOM with fetched data
+            config.dom.cityName.textContent = data.nearest_area[0].areaName[0].value; // Use nearest_area for city name
+            config.dom.temperature.textContent = `${current.temp_C}°C`;
+            config.dom.description.textContent = weatherDescription;
+            
+            // Safely update humidity and wind speed without using innerHTML
+            config.dom.humidity.textContent = ` ${current.humidity}% Humidity`;
+            config.dom.windSpeed.textContent = ` ${current.windspeedKmph} km/h Wind`;
+
+            // Update weather icon
+            // The classList property is safer and more expressive for manipulating classes
+            config.dom.weatherIcon.className = 'fas'; // Reset classes
+            config.dom.weatherIcon.classList.add(getIconClass(weatherCode));
+
+            config.dom.weatherCard.classList.remove('hidden'); // Show the weather card
+        } catch (error) {
+            console.error('Error fetching weather data:', error);
+            showError(`Failed to fetch weather data. Please check your internet connection or try again later. (${error.message})`);
+        } finally {
+            hideLoading(); // Always hide loading indicator
+        }
+    };
+
+    // Event Listeners
+    config.dom.searchButton.addEventListener('click', () => {
+        fetchWeather(config.dom.cityInput.value.trim());
+    });
+
+    config.dom.cityInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') {
+            fetchWeather(config.dom.cityInput.value.trim());
+        }
+    });
+
+    // Initial load for a default city when the page loads
+    fetchWeather('London');
+});
