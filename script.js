@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
             weatherCard: document.getElementById('weather-card'),
             sunriseTime: document.getElementById('sunrise-time'),
             sunsetTime: document.getElementById('sunset-time'),
+            themeToggle: document.getElementById('theme-toggle'),
         }
     };
 
@@ -181,6 +182,27 @@ document.addEventListener('DOMContentLoaded', () => {
             fetchWeather(config.dom.cityInput.value.trim());
         }
     });
+
+    // Theme Switcher Logic
+    const applyTheme = (theme) => {
+        if (theme === 'dark') {
+            document.body.classList.add('dark-mode');
+            config.dom.themeToggle.checked = true;
+        } else {
+            document.body.classList.remove('dark-mode');
+            config.dom.themeToggle.checked = false;
+        }
+    };
+
+    config.dom.themeToggle.addEventListener('change', (event) => {
+        const newTheme = event.target.checked ? 'dark' : 'light';
+        localStorage.setItem('weatherAppTheme', newTheme);
+        applyTheme(newTheme);
+    });
+
+    // Apply saved theme on initial load
+    const savedTheme = localStorage.getItem('weatherAppTheme') || 'light';
+    applyTheme(savedTheme);
 
     // Initial load for a default city when the page loads
     fetchWeather('London');

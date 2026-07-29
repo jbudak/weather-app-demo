@@ -10,8 +10,16 @@
 </head>
 <body>
     <div class="weather-app-container">
-        <h1>Weather Dashboard</h1>
-
+        <div class="app-header">
+            <h1>Weather Dashboard</h1>
+            <div class="theme-toggle-container">
+                <input type="checkbox" id="theme-toggle" class="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                <label for="theme-toggle" class="theme-toggle-label">
+                    <i class="fas fa-moon"></i>
+                    <i class="fas fa-sun"></i>
+                </label>
+            </div>
+        </div>
         <div class="search-bar">
             <input type="text" id="city-input" placeholder="Enter city name">
             <button id="search-button"><i class="fas fa-search"></i> Search</button>

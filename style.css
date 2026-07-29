@@ -1,13 +1,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
 
 :root {
-    --primary-color: #4a90e2; /* A vibrant blue */
+    /* Light Mode Palette */
+    --bg-gradient: linear-gradient(135deg, #7f7fd5, #86a8e7, #91eae4);
+    --primary-color: #4a90e2;
     --secondary-color: #ffffff;
     --text-color: #333;
-    --card-bg: rgba(255, 255, 255, 0.2); /* More transparent for glassmorphism */
-    --border-radius: 20px;
+    --text-color-light: #555;
+    --text-color-lighter: #666;
+    --container-bg: rgba(255, 255, 255, 0.2);
+    --container-border: rgba(255, 255, 255, 0.18);
+    --input-border-color: #ddd;
+    --error-bg: #f2dede;
+    --error-border: #ebccd1;
+    --error-text: #d9534f;
     --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+
+    /* Shared Variables */
+    --border-radius: 20px;
     --animation-duration: 0.5s;
+    --theme-transition-duration: 0.4s;
 }
 
 /* Basic Reset */
@@ -18,19 +30,20 @@
 }
 
 body {
+    background: var(--bg-gradient);
+    color: var(--text-color);
     font-family: 'Roboto', sans-serif;
-    background: linear-gradient(135deg, #7f7fd5, #86a8e7, #91eae4); /* Modern gradient background */
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    color: var(--text-color);
     padding: 20px; /* Padding for smaller screens */
     overflow: hidden; /* Hide overflow from animated shapes */
+    transition: background-color var(--theme-transition-duration) ease, color var(--theme-transition-duration) ease;
 }
 
 .weather-app-container {
-    background: var(--card-bg);
+    background: var(--container-bg);
     border-radius: var(--border-radius);
     box-shadow: var(--shadow);
     padding: 40px;
@@ -39,13 +52,19 @@ body {
     text-align: center;
     backdrop-filter: blur(12px); /* Frosted glass effect */
     -webkit-backdrop-filter: blur(12px); /* Safari support */
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    transition: all 0.3s ease;
+    border: 1px solid var(--container-border);
+    transition: background-color var(--theme-transition-duration) ease, box-shadow var(--theme-transition-duration) ease;
 }
 
-h1 {
-    color: var(--primary-color);
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 30px;
+}
+
+.app-header h1 {
+    color: var(--primary-color);
     font-weight: 700;
     font-size: 2.5em;
     letter-spacing: 1px;
@@ -61,7 +80,7 @@ h1 {
 .search-bar input {
     flex-grow: 1;
     padding: 12px 15px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--input-border-color);
     border-radius: var(--border-radius);
     font-size: 1em;
     outline: none;
@@ -99,7 +118,7 @@ h1 {
     align-items: center;
     margin-top: 30px;
     font-size: 1.2em;
-    color: #333;
+    color: var(--text-color);
     transition: opacity var(--animation-duration) ease;
 }
 
@@ -111,9 +130,9 @@ h1 {
 
 /* Error Message Styling */
 .error-message {
-    color: #d9534f; /* Red color for errors */
-    background-color: #f2dede; /* Light red background */
-    border: 1px solid #ebccd1;
+    color: var(--error-text);
+    background-color: var(--error-bg);
+    border: 1px solid var(--error-border);
     border-radius: var(--border-radius);
     padding: 15px;
     margin-top: 20px;
@@ -129,7 +148,7 @@ h1 {
 
 #date-time {
     font-size: 1.05em;
-    color: #555;
+    color: var(--text-color-light);
     margin-bottom: 20px;
     font-weight: 300;
 }
@@ -162,7 +181,7 @@ h1 {
 
 #feels-like {
     font-size: 1.1em;
-    color: #666;
+    color: var(--text-color-lighter);
     font-weight: 400;
 }
 
@@ -170,7 +189,7 @@ h1 {
     font-size: 1.5em;
     margin-bottom: 25px;
     color: #666;
-    text-transform: capitalize; /* Capitalize first letter */
+    text-transform: capitalize;
 }
 
 .details {
@@ -186,7 +205,7 @@ h1 {
     flex-direction: column;
     align-items: center;
     font-size: 1.1em;
-    color: #555;
+    color: var(--text-color-light);
     min-width: 90px; /* Ensure items have a minimum width */
 }
 
@@ -225,6 +244,71 @@ h1 {
     transform: translateY(0);
 }
 
+/* Theme Toggle Styles */
+.theme-toggle-container {
+    position: relative;
+}
+
+.theme-toggle-checkbox {
+    opacity: 0;
+    position: absolute;
+}
+
+.theme-toggle-label {
+    width: 50px;
+    height: 26px;
+    background-color: #ccc;
+    border-radius: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px;
+    position: relative;
+    transform: scale(1.5);
+    transition: background-color var(--theme-transition-duration) ease;
+}
+
+.theme-toggle-label .fa-moon {
+    color: #f1c40f;
+}
+
+.theme-toggle-label .fa-sun {
+    color: #f39c12;
+}
+
+.theme-toggle-label::after {
+    content: "";
+    background-color: white;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    position: absolute;
+    left: 4px;
+    transition: transform var(--theme-transition-duration) ease;
+}
+
+.theme-toggle-checkbox:checked + .theme-toggle-label {
+    background-color: var(--primary-color);
+}
+
+.theme-toggle-checkbox:checked + .theme-toggle-label::after {
+    transform: translateX(24px);
+}
+
+/* Dark Mode Styles */
+body.dark-mode {
+    --bg-gradient: linear-gradient(135deg, #2c3e50, #4ca1af);
+    --primary-color: #5dade2;
+    --text-color: #ecf0f1;
+    --text-color-light: #bdc3c7;
+    --text-color-lighter: #95a5a6;
+    --container-bg: rgba(44, 62, 80, 0.5);
+    --container-border: rgba(255, 255, 255, 0.1);
+    --input-border-color: #566573;
+    --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
 /* Responsive Design */
 @media (max-width: 600px) {
     .weather-app-container {
@@ -232,7 +316,7 @@ h1 {
         margin: 0 10px; /* Add some side margin on small screens */
     }
 
-    h1 {
+    .app-header h1 {
         font-size: 2em;
     }
 
