@@ -5,7 +5,7 @@
     --secondary-color: #ffffff;
     --text-color: #333;
     --card-bg: rgba(255, 255, 255, 0.2); /* More transparent for glassmorphism */
-    --border-radius: 16px;
+    --border-radius: 20px;
     --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
     --animation-duration: 0.5s;
 }
@@ -121,25 +121,17 @@ h1 {
 }
 
 /* Weather Card Styling */
-.weather-card {
-    margin-top: 25px;
-    padding: 30px;
-    background: linear-gradient(135deg, #f0f8ff, #e0f2f7); /* Light gradient for card */
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow);
-    text-align: center;
-}
-
 .weather-card h2 {
-    font-size: 2.5em;
+    font-size: 2.8em;
     margin-bottom: 15px;
     color: var(--primary-color);
 }
 
 #date-time {
-    font-size: 1.1em;
+    font-size: 1.05em;
     color: #555;
     margin-bottom: 20px;
+    font-weight: 300;
 }
 
 .weather-icon-temp {
@@ -157,12 +149,25 @@ h1 {
 
 #temperature {
     font-size: 3.5em;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--text-color);
+    line-height: 1;
+}
+
+.temp-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+#feels-like {
+    font-size: 1.1em;
+    color: #666;
+    font-weight: 400;
 }
 
 #description {
-    font-size: 1.4em;
+    font-size: 1.5em;
     margin-bottom: 25px;
     color: #666;
     text-transform: capitalize; /* Capitalize first letter */
@@ -182,7 +187,7 @@ h1 {
     align-items: center;
     font-size: 1.1em;
     color: #555;
-    min-width: 100px; /* Ensure items have a minimum width */
+    min-width: 90px; /* Ensure items have a minimum width */
 }
 
 .detail-item i {
@@ -193,7 +198,7 @@ h1 {
 
 /* Utility class to hide elements */
 .hidden {
-    display: none !important;
+    display: none;
 }
 
 /* Keyframe Animations */
@@ -207,6 +212,18 @@ h1 {
     to { opacity: 1; transform: translateY(0); }
 }
 
+.weather-card {
+    margin-top: 25px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity var(--animation-duration) ease-in-out, transform var(--animation-duration) ease-in-out;
+}
+
+.weather-card:not(.hidden) {
+    opacity: 1;
+    transform: translateY(0);
+}
 
 /* Responsive Design */
 @media (max-width: 600px) {
@@ -229,7 +246,7 @@ h1 {
     }
 
     .weather-card h2 {
-        font-size: 2.2em;
+        font-size: 2.3em;
     }
 
     #weather-icon {
@@ -237,7 +254,7 @@ h1 {
     }
 
     #temperature {
-        font-size: 3em;
+        font-size: 3.2em;
     }
 
     #description {
@@ -245,7 +262,7 @@ h1 {
     }
 
     .details {
-        flex-direction: column; /* Stack details vertically */
-        gap: 10px;
+        flex-direction: row;
+        justify-content: center;
     }
 }

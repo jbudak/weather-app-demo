@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
             searchButton: document.getElementById('search-button'),
             cityName: document.getElementById('city-name'),
             temperature: document.getElementById('temperature'),
+            feelsLike: document.getElementById('feels-like'),
             dateTime: document.getElementById('date-time'),
             description: document.getElementById('description'),
             humidity: document.getElementById('humidity'),
@@ -15,6 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
             loadingIndicator: document.getElementById('loading-indicator'),
             errorMessage: document.getElementById('error-message'),
             weatherCard: document.getElementById('weather-card'),
+            sunriseTime: document.getElementById('sunrise-time'),
+            sunsetTime: document.getElementById('sunset-time'),
         }
     };
 
@@ -136,6 +139,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const current = data.current_condition[0];
+            const astronomy = data.weather[0].astronomy[0];
+
             const weatherDescription = current.weatherDesc[0].value;
             const weatherCode = current.weatherCode;
 
@@ -143,11 +148,14 @@ document.addEventListener('DOMContentLoaded', () => {
             updateDateTime(); // Set the current date and time
             config.dom.cityName.textContent = data.nearest_area[0].areaName[0].value; // Use nearest_area for city name
             config.dom.temperature.textContent = `${current.temp_C}°C`;
+            config.dom.feelsLike.textContent = `Feels like ${current.FeelsLikeC}°C`;
             config.dom.description.textContent = weatherDescription;
             
             // Safely update humidity and wind speed without using innerHTML
             config.dom.humidity.textContent = ` ${current.humidity}% Humidity`;
             config.dom.windSpeed.textContent = ` ${current.windspeedKmph} km/h Wind`;
+            config.dom.sunriseTime.textContent = ` ${astronomy.sunrise}`;
+            config.dom.sunsetTime.textContent = ` ${astronomy.sunset}`;
 
             // Update weather icon
             // The classList property is safer and more expressive for manipulating classes
